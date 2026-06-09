@@ -1,0 +1,4 @@
+## 2026-06-09 - SSRF Vulnerability in watch_trace.py
+**Vulnerability:** Server-Side Request Forgery (SSRF) in `watch_trace.py` via `urllib.request.urlopen(proxy_url)`.
+**Learning:** The proxy configuration `proxy_url = "https://ui.perfetto.dev" + self.path[len("/perfetto") :]` blindly appends the request path to a base URL without validation. This allows an attacker to construct paths like `/perfetto.attacker.com` or `/perfetto@attacker.com`, which bypass the intended target and route the request to an arbitrary domain (`https://ui.perfetto.dev.attacker.com` or `https://ui.perfetto.dev@attacker.com`).
+**Prevention:** Strictly validate proxy URLs against an allowlist of domains or parse the resulting URL to ensure the host matches the expected value precisely (`ui.perfetto.dev`). Do not rely on string concatenation for secure path routing.
