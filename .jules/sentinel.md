@@ -1,0 +1,4 @@
+## 2024-06-10 - SSRF Vulnerability via Improper Path Matching
+**Vulnerability:** The HTTP server proxy matching logic in `watch_trace.py` used `self.path.startswith("/perfetto")`. This allowed SSRF (Server-Side Request Forgery) by requesting paths like `/perfetto@example.com` or `/perfetto.evil.com`, which mapped to `https://ui.perfetto.dev@example.com` and `https://ui.perfetto.dev.evil.com` respectively.
+**Learning:** `startswith()` without trailing delimiters for path segments is prone to prefix matching vulnerabilities, often allowing path traversal or unintended origin redirection.
+**Prevention:** Always ensure exact matching for base routes or explicitly check for trailing slash boundary (`== "/perfetto"` or `.startswith("/perfetto/")`) when proxying or making authorization decisions based on URL paths.
