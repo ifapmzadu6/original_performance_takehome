@@ -1,0 +1,4 @@
+## 2026-06-11 - SSRF Vulnerability in watch_trace.py Proxy
+**Vulnerability:** The HTTP request handler in `watch_trace.py` proxies requests to `ui.perfetto.dev` if the path starts with `"/perfetto"`. By requesting `/perfetto@example.com`, the URL constructed is `https://ui.perfetto.dev@example.com`, which urllib interprets as HTTP Basic Auth for the host `example.com`, leading to SSRF.
+**Learning:** Checking `startswith("/path")` is insufficient for routing if the URL is constructed via concatenation and could include credential components (`@`) or query parameters before the host.
+**Prevention:** Always ensure exact path matching or check `path.startswith("/path/")` (with trailing slash) to restrict the scope. Better yet, use proper URL parsing libraries to handle URI reconstruction instead of string concatenation.
