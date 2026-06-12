@@ -38,7 +38,12 @@ class MyHandler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(last_modified_date.encode())
 
             elif self.path.startswith("/perfetto"):
-                proxy_url = "https://ui.perfetto.dev" + self.path[len("/perfetto") :]
+                suffix = self.path[len("/perfetto") :]
+                if suffix and suffix[0] not in ('/', '?', '#'):
+                    self.send_error(400, "Bad Request: Invalid path")
+                    return
+
+                proxy_url = "https://ui.perfetto.dev" + suffix
                 print("Proxying request to " + proxy_url)
                 with urllib.request.urlopen(proxy_url) as response:
                     self.send_response(response.status)
