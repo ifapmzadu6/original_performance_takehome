@@ -1,0 +1,4 @@
+## 2024-11-20 - SSRF Vulnerability via Missing Path Delimiter
+**Vulnerability:** A Server-Side Request Forgery (SSRF) vulnerability was present in the local trace viewing proxy server (`watch_trace.py`). The script checked if the path started with a prefix using `startswith("/perfetto")` instead of strictly checking for a trailing slash (`startswith("/perfetto/")`). This allowed an attacker to append characters directly to the domain name by sending a request like `/perfetto@malicious.com`, which would resolve to `https://ui.perfetto.dev@malicious.com` during proxying.
+**Learning:** Checking for an exact path prefix without including the delimiter (like a trailing slash) before concatenating it into a base URL is a common pattern that leads to SSRF due to domain spoofing.
+**Prevention:** Always validate path prefixes strictly, matching the path exactly or verifying it starts with a trailing slash (e.g., `path == "/prefix" or path.startswith("/prefix/")`).
