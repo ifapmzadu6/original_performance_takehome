@@ -1,0 +1,4 @@
+## 2026-06-16 - Prevent SSRF via Insecure Path Prefix Validation
+**Vulnerability:** A Server-Side Request Forgery (SSRF) vulnerability existed in `watch_trace.py` where a user could control the destination of a proxy via the `startswith` validation (`self.path.startswith("/perfetto")`). This meant requests to `/perfetto@malicious.com` would pass validation and be proxied to `https://ui.perfetto.dev@malicious.com`, bypassing the intended host restriction.
+**Learning:** Checking for path prefixes with `startswith` without enforcing boundary conditions like an exact match or a trailing slash creates significant security holes, especially when the path is used for proxying or file reading.
+**Prevention:** Always use strict checks. When handling URLs or paths intended as a namespace, use exact match validation (`== "/route"`) OR ensure there is a trailing slash separator (`startswith("/route/")`) to prevent arbitrary string concatenation logic attacks.
