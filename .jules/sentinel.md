@@ -1,0 +1,4 @@
+## 2024-05-23 - SSRF Vulnerability in Perfetto Proxy
+**Vulnerability:** Server-Side Request Forgery (SSRF) due to improper path prefix validation in `watch_trace.py`. The proxy matched `startswith("/perfetto")` and concatenated the remainder directly to the domain. This would allow an attacker to send requests to arbitrary domains like `ui.perfetto.dev.attacker.com` if `self.path` was `/perfetto.attacker.com`.
+**Learning:** Checking for prefix matches must include the trailing slash or exact matching to avoid domain or path hijacking during URL construction.
+**Prevention:** Strictly validate path prefixes (e.g. `startswith("/perfetto/")` or `== "/perfetto"`) before proxying requests and concatenating URLs.
