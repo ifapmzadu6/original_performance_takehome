@@ -1,0 +1,4 @@
+## 2024-06-25 - Fix SSRF Vulnerability in Trace Proxy
+**Vulnerability:** The proxy server in `watch_trace.py` used `self.path.startswith("/perfetto")` to match paths and appended the rest of the path directly to `"https://ui.perfetto.dev"`. This allowed a malicious path like `/perfetto.malicious.com` to be proxied to `https://ui.perfetto.dev.malicious.com`, causing a Server-Side Request Forgery (SSRF).
+**Learning:** Simple string prefix checks (`startswith`) are dangerous for proxying and routing. They can be exploited by appending characters that are valid in domain names, changing the target host.
+**Prevention:** Always validate path prefixes strictly. Check for exact matches (`== "/perfetto"`) or ensure the prefix is followed by a path separator (`startswith("/perfetto/")`) before appending to a base URL.
