@@ -1,0 +1,4 @@
+## 2026-06-30 - Fix Server-Side Request Forgery (SSRF) risk in trace proxy
+**Vulnerability:** The proxy server in `watch_trace.py` used `self.path.startswith("/perfetto")` to match requests and constructed proxy URLs via string concatenation (`"https://ui.perfetto.dev" + self.path[len("/perfetto") :]`). This allowed an attacker to request paths like `/perfetto-some-domain.com/`, which would resolve to `https://ui.perfetto.dev-some-domain.com/`, leading to SSRF by injecting an arbitrary hostname.
+**Learning:** Checking for prefixes using `startswith()` without ensuring a subsequent path separator (like `/`) can lead to unintended path traversal or SSRF when the string is used to build URLs or paths.
+**Prevention:** Always validate path prefixes strictly by either matching the path exactly or verifying it starts with the expected prefix immediately followed by a trailing slash (e.g., `self.path == "/prefix" or self.path.startswith("/prefix/")`).
