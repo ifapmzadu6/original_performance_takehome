@@ -1,0 +1,4 @@
+## 2024-05-18 - SSRF Risk in Proxy Path Prefix Matching
+**Vulnerability:** Server-Side Request Forgery (SSRF) in `watch_trace.py` due to loose prefix matching (`startswith("/perfetto")`) allowing arbitrary URL creation.
+**Learning:** Checking for a prefix like `startswith("/perfetto")` allows an attacker to request paths like `/perfetto.evil.com` which can bypass domain restrictions if appended to a base URL without a trailing slash.
+**Prevention:** Prefix matching for proxying requests must be strictly validated, such as verifying the path exactly matches the prefix or starts with the prefix followed by a trailing slash (e.g., `path == "/perfetto" or path.startswith("/perfetto/")`).
