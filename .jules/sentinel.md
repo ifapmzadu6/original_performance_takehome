@@ -1,0 +1,4 @@
+## 2026-07-05 - Fix SSRF via arbitrary string concatenation in proxy
+**Vulnerability:** A simple `startswith("/perfetto")` string match on request paths in `watch_trace.py` allowed an attacker to request `/perfetto@attacker.com`, causing the proxy to fetch from `https://ui.perfetto.dev@attacker.com` via string concatenation (`"https://ui.perfetto.dev" + self.path[len("/perfetto") :]`), leading to Server-Side Request Forgery (SSRF).
+**Learning:** URL/path routing in custom proxies using arbitrary string concatenation is a risk if prefix checks aren't strictly bounded by structural path separators (like trailing slashes or exact match). A prefix match on `/foo` matches `/foobar`.
+**Prevention:** Validate path prefixes strictly. Ensure URL paths are matched precisely by checking for exact matches or prefix matches ending in a trailing slash (`startswith("/perfetto/")`) before forwarding or concatenating URLs for proxying.
