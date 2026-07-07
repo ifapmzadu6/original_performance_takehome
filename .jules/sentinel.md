@@ -1,0 +1,4 @@
+## 2024-07-07 - SSRF via Path Prefix String Concatenation
+**Vulnerability:** A Server-Side Request Forgery (SSRF) vulnerability existed in `watch_trace.py` proxy logic. It used `self.path.startswith("/perfetto")` to validate proxy requests and directly concatenated it to the base URL: `proxy_url = "https://ui.perfetto.dev" + self.path[len("/perfetto") :]`. An attacker could bypass the proxy destination by requesting `/perfetto@attacker.com`, which would result in fetching `https://ui.perfetto.dev@attacker.com`.
+**Learning:** String concatenation is dangerous for constructing proxy URLs. Path validation must be precise. Checking `startswith("/path")` isn't enough because `/path_suffix` also matches.
+**Prevention:** Strictly enforce that proxied paths either match exactly or start with the specific path including a trailing slash (e.g., `path == "/perfetto" or path.startswith("/perfetto/")`) before forwarding requests.
