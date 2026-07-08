@@ -37,7 +37,7 @@ class MyHandler(http.server.BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(last_modified_date.encode())
 
-            elif self.path.startswith("/perfetto"):
+            elif self.path == "/perfetto" or self.path.startswith("/perfetto/"):
                 proxy_url = "https://ui.perfetto.dev" + self.path[len("/perfetto") :]
                 print("Proxying request to " + proxy_url)
                 with urllib.request.urlopen(proxy_url) as response:

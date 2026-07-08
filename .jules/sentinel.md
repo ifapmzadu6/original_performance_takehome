@@ -1,0 +1,4 @@
+## 2024-05-18 - Watch Trace SSRF Vulnerability
+**Vulnerability:** A Server-Side Request Forgery (SSRF) vulnerability existed in `watch_trace.py` where any path beginning with `/perfetto` was proxyed without checking if it's an exact match or properly scoped subdirectory (e.g., `/perfetto/`). This could allow attackers to access internal or unintended systems if they requested something like `/perfetto-malicious`.
+**Learning:** Using simple string `startswith` matches on URL paths for proxying requests is dangerous. It can allow bypasses by just appending characters to the path prefix that match the start string but completely change the domain or structure of the target URL.
+**Prevention:** Always use strict path checking. Require exact match (`== "/prefix"`) or ensure it is followed immediately by a path separator (`startswith("/prefix/")`) when building URLs from user input or request paths.
